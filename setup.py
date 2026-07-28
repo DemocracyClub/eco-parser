@@ -29,7 +29,7 @@ setup(
     install_requires=["lxml", "requests"],
     extras_require={
         "testing": ["coveralls"],
-        "development": ["ruff==0.3.7"],
+        "development": ["ruff==0.15.22"],
     },
     classifiers=[
         "License :: OSI Approved :: MIT License",
