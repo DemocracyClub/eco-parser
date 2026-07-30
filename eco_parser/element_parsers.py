@@ -27,9 +27,7 @@ class TableParser(ElementParser):
         return tuple(get_child_text(th) for th in thead[0])
 
     def is_header(self, row):
-        if len(row.xpath("./html:th", namespaces=NAMESPACES)) > 0:
-            return True
-        return False
+        return len(row.xpath("./html:th", namespaces=NAMESPACES)) > 0
 
     def get_table_format(self, tbody):
         if len(tbody) == 1:
