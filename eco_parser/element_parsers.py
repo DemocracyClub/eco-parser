@@ -85,7 +85,8 @@ class TableParser(ElementParser):
             header = [self.parse_head()]
         except ParseError:
             header = []
-        return header + self.parse_body()
+        # Filter complete rows only, after paragraph columns are aligned.
+        return header + [row for row in self.parse_body() if any(row)]
 
 
 class BodyParser(ElementParser):

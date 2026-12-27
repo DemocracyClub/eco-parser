@@ -1,7 +1,10 @@
 import os
 import unittest
 
+from lxml import etree
+
 from eco_parser import EcoParser, ParseError
+from eco_parser.element_parsers import TableParser
 
 SCHEDULE_WITH_TABLE = (
     "http://www.legislation.gov.uk/uksi/2017/1067/schedule/1/made/data.xml"
@@ -46,6 +49,39 @@ class StubParser(EcoParser):
 
 
 class ParserTest(unittest.TestCase):
+    def test_ignore_blank_rows_but_keep_partial_rows(self):
+        table = etree.fromstring("""
+            <table xmlns="http://www.w3.org/1999/xhtml">
+              <tbody>
+                <tr><td>Wellswood</td><td>2</td></tr>
+                <tr><td> </td><td>&#160;</td></tr>
+                <tr><td/><td>1</td></tr>
+                <tr><td/><td/></tr>
+              </tbody>
+            </table>
+        """)
+        self.assertEqual(
+            TableParser(table).parse(), [("Wellswood", "2"), ("", "1")]
+        )
+
+    def test_skip_blank_rows_after_matching_paragraphs(self):
+        table = etree.fromstring("""
+            <table xmlns="http://www.w3.org/1999/xhtml"
+                   xmlns:l="http://www.legislation.gov.uk/namespaces/legislation">
+              <tbody><tr>
+                <td>
+                  <l:Para><l:Text/></l:Para>
+                  <l:Para><l:Text>Wellswood</l:Text></l:Para>
+                </td>
+                <td>
+                  <l:Para><l:Text/></l:Para>
+                  <l:Para><l:Text>2</l:Text></l:Para>
+                </td>
+              </tr></tbody>
+            </table>
+        """)
+        self.assertEqual(TableParser(table).parse(), [("Wellswood", "2")])
+
     def test_no_parser_found(self):
         p = StubParser("foo.bar/baz")
         with self.assertRaises(ParseError):
